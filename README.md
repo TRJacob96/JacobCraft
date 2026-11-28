@@ -1,5 +1,14 @@
 # eaglercraft-workspace
 
+
+## Note: I do not own Eaglercraft. Credits to lax1dude for making Eaglercraft.
+
+***this is made for educational purposes***
+Want this taken down? contact me: realjacob@trjacob.me
+
+# Supports multiplayer!
+
+
 ### Java 17 or greater is required!
 
 **To get started, import this entire folder into your IDE as a Gradle project, this will automatically create several different projects to build all the common classes and each runtime.**
