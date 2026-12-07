@@ -64,8 +64,11 @@ public enum EnumTouchControl {
 		int cx = pos[0] + size / 2;
 		int cy = pos[1] + size / 2;
 		int baseR = size / 2;
-		Gui.drawRect(pos[0], pos[1], pos[0] + size, pos[1] + size, 0x40FFFFFF);
-		int nubR = 22;
+		// outer frame: dark border, light gray fill (flat square "base" icon look)
+		Gui.drawRect(pos[0], pos[1], pos[0] + size, pos[1] + size, 0x8A5A5A5A);
+		int inset = 8;
+		Gui.drawRect(pos[0] + inset, pos[1] + inset, pos[0] + size - inset, pos[1] + size - inset, 0x8AE8E8E8);
+		int nubR = 26;
 		int nx = cx;
 		int ny = cy;
 		if (pressed) {
@@ -79,7 +82,8 @@ public enum EnumTouchControl {
 			nx = cx + (int) dx;
 			ny = cy + (int) dy;
 		}
-		Gui.drawRect(nx - nubR, ny - nubR, nx + nubR, ny + nubR, 0xA0FFA500);
+		// nub: dark gray square, matching a flat "pressed button" icon
+		Gui.drawRect(nx - nubR, ny - nubR, nx + nubR, ny + nubR, 0xDD555555);
 	}),
 
 

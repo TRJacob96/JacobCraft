@@ -1602,6 +1602,26 @@ public class PlatformInput {
 		hasShownPressAnyKey = true;
 	}
 
+	@JSBody(params = { "v" }, script = "try { return \"\"+window.navigator[v]; } catch(e) { return \"<error>\"; }")
+	private static native String getNavStringForTierCheck(String var);
+
+	/**+
+	 * Rough, best-effort device capability guess used only to word the mobile
+	 * launch screen's warning. Based on logical CPU core count (the one capability
+	 * signal that's actually exposed cross-browser, including iPadOS Safari, unlike
+	 * navigator.deviceMemory which Safari never exposes at all). An iPad Air
+	 * (2020+) or similar reports 6+ cores; older/weaker phones and tablets
+	 * typically report 2-4.
+	 */
+	private static boolean isLikelyLowEndDevice() {
+		try {
+			int cores = Integer.parseInt(getNavStringForTierCheck("hardwareConcurrency").trim());
+			return cores > 0 && cores <= 2;
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
 	private static void setupAnyKeyScreenMobile(boolean allowBootMenu) {
 		if(mobilePressAnyKeyScreen != null) {
 			parent.removeChild(mobilePressAnyKeyScreen);
@@ -1609,10 +1629,12 @@ public class PlatformInput {
 		mobilePressAnyKeyScreen = win.getDocument().createElement("div");
 		mobilePressAnyKeyScreen.getClassList().add("_eaglercraftX_mobile_press_any_key");
 		mobilePressAnyKeyScreen.setAttribute("style", "position:absolute;background-color:white;font-family:sans-serif;top:10%;left:10%;right:10%;bottom:10%;border:5px double black;padding:calc(5px + 7vh) 15px;text-align:center;font-size:20px;user-select:none;z-index:10;");
+		String deviceTierWord = isLikelyLowEndDevice() ? "low end device" : "capable device";
 		mobilePressAnyKeyScreen.setInnerHTML("<h3 style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;\">Mobile Browser Detected</h3>"
 				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;\">You must manually select an option below to continue</p>"
+				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;font-size:16px;\">Warning! You are on a " + deviceTierWord + ". It may be better if you run it with optimizations.</p>"
 				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 2px;\"><button style=\"font: 24px sans-serif;font-weight:bold;\" class=\"_eaglercraftX_mobile_launch_client\">Launch JacobCraft with optimizations</button></p>"
-				+ (allowBootMenu ? "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 2px;\"><button style=\"font: 24px sans-serif;\" class=\"_eaglercraftX_mobile_enter_boot_menu\">Enter Boot Menu</button></p>" : "")
+				+ (allowBootMenu ? "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 2px;\"><button style=\"font: 24px sans-serif;\" class=\"_eaglercraftX_mobile_enter_boot_menu\">Launch JacobCraft normally</button></p>" : "")
 				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:25px 5px;\">(Tablets and phones with large screens work best)</p>");
 		mobilePressAnyKeyScreen.querySelector("._eaglercraftX_mobile_launch_client").addEventListener("click", new EventListener<Event>() {
 			@Override
