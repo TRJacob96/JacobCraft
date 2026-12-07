@@ -148,6 +148,40 @@ public class TouchControls {
 		return overlappingControl0(tx, ty, mc.scaledResolution);
 	}
 
+	/**+
+	 * Returns the current analog movement vector from the on-screen joystick
+	 * control, as {x, y} each normalized to roughly -1..1 (x: right positive,
+	 * y: forward/up positive), or null if the joystick isn't currently held.
+	 * Computed fresh from the live touch map every call, so there is no stale
+	 * state to reset when the finger lifts.
+	 */
+	public static float[] getJoystickVector() {
+		for (ObjectCursor<TouchControlInput> input_ : touchControls.values()) {
+			TouchControlInput input = input_.value;
+			if (input.control == EnumTouchControl.JOYSTICK) {
+				Minecraft mc = Minecraft.getMinecraft();
+				int[] pos = input.control.getLocation(mc.scaledResolution, TouchOverlayRenderer._fuck);
+				int size = input.control.getSize();
+				float cx = pos[0] + size / 2.0f;
+				float cy = pos[1] + size / 2.0f;
+				float baseR = size / 2.0f;
+				float dx = input.x - cx;
+				float dy = input.y - cy;
+				float len = (float) Math.sqrt(dx * dx + dy * dy);
+				if (len < 0.0001f) {
+					return new float[] { 0.0f, 0.0f };
+				}
+				float clampedLen = Math.min(len, baseR);
+				float nx = (dx / len) * (clampedLen / baseR);
+				float ny = (dy / len) * (clampedLen / baseR);
+				// screen-space y grows downward in this GUI's coordinate convention,
+				// so flip it to make "up" (toward the top of the joystick) positive.
+				return new float[] { nx, -ny };
+			}
+		}
+		return null;
+	}
+
 	private static EnumTouchControl overlappingControl0(int pointX, int pointY, ScaledResolution sr) {
 		EnumTouchControl[] en = EnumTouchControl._VALUES;
 		int[] loc;

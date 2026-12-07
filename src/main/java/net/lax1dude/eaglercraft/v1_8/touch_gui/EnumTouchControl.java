@@ -20,11 +20,13 @@ import net.lax1dude.eaglercraft.v1_8.Touch;
 import net.lax1dude.eaglercraft.v1_8.minecraft.EnumInputEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.settings.GameSettings;
+import net.minecraft.util.MathHelper;
 
 public enum EnumTouchControl {
 	
@@ -56,6 +58,31 @@ public enum EnumTouchControl {
 	}),
 	
 	
+	JOYSTICK(EnumTouchControlPos.BOTTOM_LEFT, 0, 0, 156, null, (enumIn, x, y, pressed, mc, res) -> {
+		int[] pos = enumIn.getLocation(res, TouchOverlayRenderer._fuck);
+		int size = enumIn.getSize();
+		int cx = pos[0] + size / 2;
+		int cy = pos[1] + size / 2;
+		int baseR = size / 2;
+		Gui.drawRect(pos[0], pos[1], pos[0] + size, pos[1] + size, 0x40FFFFFF);
+		int nubR = 22;
+		int nx = cx;
+		int ny = cy;
+		if (pressed) {
+			float dx = (float) (x - cx);
+			float dy = (float) (y - cy);
+			float len = MathHelper.sqrt_float(dx * dx + dy * dy);
+			if (len > baseR && len > 0.0001f) {
+				dx = dx / len * baseR;
+				dy = dy / len * baseR;
+			}
+			nx = cx + (int) dx;
+			ny = cy + (int) dy;
+		}
+		Gui.drawRect(nx - nubR, ny - nubR, nx + nubR, ny + nubR, 0xA0FFA500);
+	}),
+
+
 	DPAD_UP_LEFT(EnumTouchControlPos.BOTTOM_LEFT, 16, 112, 36, null, (enumIn, x, y, pressed, mc, res) -> {
 		mc.getTextureManager().bindTexture(TouchOverlayRenderer.spriteSheet);
 		int[] pos = enumIn.getLocation(res, TouchOverlayRenderer._fuck);
@@ -352,6 +379,16 @@ public enum EnumTouchControl {
 
 	protected static EnumTouchLayoutState currentLayout = null;
 
+	/**+
+	 * Forces the next setLayoutState(...) call to fully re-run (rather than
+	 * early-exiting because the logical layout state hasn't changed). Needed
+	 * when a setting that setLayoutState() itself reads (e.g. the joystick/D-Pad
+	 * movement mode) changes without the layout state changing.
+	 */
+	public static void resetLayoutCache() {
+		currentLayout = null;
+	}
+
 	public static void setLayoutState(TouchOverlayRenderer renderer, EnumTouchLayoutState layout) {
 		if(layout == currentLayout) return;
 		switch(layout) {
@@ -574,6 +611,24 @@ public enum EnumTouchControl {
 		default:
 			throw new IllegalStateException();
 		}
+
+		// If the touch joystick movement mode is enabled, swap the D-Pad cluster
+		// out for the analog joystick on any layout where movement is possible
+		// (i.e. any layout where the D-Pad was just turned on above).
+		boolean movementLayout = DPAD_UP.visible;
+		boolean useJoystick = movementLayout && Minecraft.getMinecraft().gameSettings.touchJoystickMode;
+		if (useJoystick) {
+			DPAD_UP.setVisible(renderer, false);
+			DPAD_LEFT.setVisible(renderer, false);
+			DPAD_RIGHT.setVisible(renderer, false);
+			DPAD_DOWN.setVisible(renderer, false);
+			DPAD_UP_LEFT.setVisible(renderer, false);
+			DPAD_UP_RIGHT.setVisible(renderer, false);
+			JOYSTICK.setVisible(renderer, true);
+		} else {
+			JOYSTICK.setVisible(renderer, false);
+		}
+
 		currentLayout = layout;
 	}
 

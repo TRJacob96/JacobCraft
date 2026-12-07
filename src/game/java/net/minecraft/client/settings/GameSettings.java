@@ -217,6 +217,14 @@ public class GameSettings {
 	public boolean hideDefaultUsernameWarning = false;
 	public boolean hideVideoSettingsWarning = EagRuntime.getPlatformType() == EnumPlatformType.DESKTOP;
 
+	// Whether the touch movement overlay uses an analog joystick instead of the classic D-Pad
+	public boolean touchJoystickMode = false;
+
+	// true until a saved options file is found/loaded (i.e. this is a brand new profile)
+	private boolean isFreshProfile = true;
+	// guards applyTouchOptimizedDefaultsOnce() so it only ever runs a single time
+	private boolean appliedTouchOptimizedDefaults = false;
+
 	public int voiceListenRadius = 16;
 	public float voiceListenVolume = 0.5f;
 	public float voiceSpeakVolume = 0.5f;
@@ -255,6 +263,27 @@ public class GameSettings {
 		this.renderDistanceChunks = 4;
 		this.screenRecordCodec = ScreenRecordingController.getDefaultCodec();
 		this.loadOptions();
+	}
+
+	/**+
+	 * Called once, the first time this profile is detected as running on a
+	 * touchscreen, but only if no options were ever saved before (a brand new
+	 * profile). Raises the default graphics/performance settings to a preset
+	 * tuned for a modern, capable tablet (iPad Air class and above), instead of
+	 * the very conservative defaults used otherwise. Returning players, and
+	 * anyone who has already saved their own settings, are never touched by this.
+	 */
+	public void applyTouchOptimizedDefaultsOnce() {
+		if (this.appliedTouchOptimizedDefaults || !this.isFreshProfile) {
+			return;
+		}
+		this.appliedTouchOptimizedDefaults = true;
+		this.renderDistanceChunks = 8;
+		this.fancyGraphics = true;
+		this.ambientOcclusion = 2;
+		this.clouds = 1;
+		this.fboEnable = true;
+		this.limitFramerate = 60;
 	}
 
 	/**+
@@ -493,6 +522,14 @@ public class GameSettings {
 			this.enableVsync = !this.enableVsync;
 		}
 
+		if (parOptions == GameSettings.Options.EAGLER_TOUCH_JOYSTICK_MODE) {
+			this.touchJoystickMode = !this.touchJoystickMode;
+			net.lax1dude.eaglercraft.v1_8.touch_gui.EnumTouchControl.resetLayoutCache();
+			if (this.mc.touchOverlayRenderer != null) {
+				this.mc.touchOverlayRenderer.invalidateDeep();
+			}
+		}
+
 		if (parOptions == GameSettings.Options.EAGLER_DYNAMIC_LIGHTS) {
 			this.enableDynamicLights = !this.enableDynamicLights;
 			this.mc.renderGlobal.loadRenderers();
@@ -603,6 +640,8 @@ public class GameSettings {
 			return this.enableFNAWSkins;
 		case EAGLER_VSYNC:
 			return this.enableVsync;
+		case EAGLER_TOUCH_JOYSTICK_MODE:
+			return this.touchJoystickMode;
 		case EAGLER_DYNAMIC_LIGHTS:
 			return this.enableDynamicLights;
 		case EAGLER_PROFANITY_FILTER:
@@ -704,6 +743,8 @@ public class GameSettings {
 			boolean flag = this.getOptionOrdinalValue(parOptions);
 			return flag ? s + I18n.format("options.on", new Object[0])
 					: EnumChatFormatting.RED + s + I18n.format("options.off", new Object[0]);
+		} else if (parOptions == GameSettings.Options.EAGLER_TOUCH_JOYSTICK_MODE) {
+			return s + (this.touchJoystickMode ? "Joystick" : "D-Pad");
 		} else if (parOptions.getEnumBoolean()) {
 			boolean flag = this.getOptionOrdinalValue(parOptions);
 			return flag ? s + I18n.format("options.on", new Object[0]) : s + I18n.format("options.off", new Object[0]);
@@ -770,6 +811,7 @@ public class GameSettings {
 	 * has replaced the previous 'loadOptions'
 	 */
 	public void loadOptions(byte[] data) {
+		this.isFreshProfile = false;
 		try {
 			BufferedReader bufferedreader = new BufferedReader(
 					new InputStreamReader(EaglerZLIB.newGZIPInputStream(new EaglerInputStream(data))));
@@ -841,6 +883,10 @@ public class GameSettings {
 
 					if (astring[0].equals("hideJoinCode")) {
 						this.hideJoinCode = astring[1].equals("true");
+					}
+
+					if (astring[0].equals("touchJoystickMode")) {
+						this.touchJoystickMode = astring[1].equals("true");
 					}
 
 					if (astring[0].equals("fancyGraphics")) {
@@ -1233,6 +1279,7 @@ public class GameSettings {
 			printwriter.println("hasCreatedDemoWorld:" + this.hasCreatedDemoWorld);
 			printwriter.println("relayTimeout:" + this.relayTimeout);
 			printwriter.println("hideJoinCode:" + this.hideJoinCode);
+			printwriter.println("touchJoystickMode:" + this.touchJoystickMode);
 			printwriter.println("fancyGraphics:" + this.fancyGraphics);
 			printwriter.println("ao:" + this.ambientOcclusion);
 			switch (this.clouds) {
@@ -1464,6 +1511,7 @@ public class GameSettings {
 		EAGLER_VSYNC("options.vsync", false, true), EAGLER_DYNAMIC_LIGHTS("options.dynamicLights", false, true),
 		EAGLER_PROFANITY_FILTER("options.profanityFilterButton", false, true),
 		EAGLER_TOUCH_CONTROL_OPACITY("options.touchControlOpacity", true, false),
+		EAGLER_TOUCH_JOYSTICK_MODE("options.touchJoystickMode", false, true),
 		OF_CONNECTED_TEXTURES("options.connectedTexturesOF", false, false),
 		OF_BETTER_GRASS("options.betterGrassOF", false, false), OF_CUSTOM_SKIES("options.customSkiesOF", false, true),
 		OF_SMART_LEAVES("options.smartLeavesOF", false, true), OF_CUSTOM_ITEMS("options.customItemsOF", false, true);

@@ -777,6 +777,7 @@ eaglercraft.notifications.priority.highest=Severe
 eaglercraft.notifications.clearAll=Clear All
 
 eaglercraft.options.touchControlOpacity=Touch Ctrls Opacity
+eaglercraft.options.touchJoystickMode=Touch Movement
 
 eaglercraft.options.profanityFilterButton=Profanity Filter
 
