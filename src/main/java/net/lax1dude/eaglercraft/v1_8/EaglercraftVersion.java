@@ -52,8 +52,13 @@ public class EaglercraftVersion {
 	// Miscellaneous variables:
 
 	public static final String mainMenuStringA = "Minecraft 1.8.8";
+	// Bump this every push. Lets us tell from a screenshot alone whether a
+	// device is actually running the latest deploy, instead of guessing about
+	// caching - it's printed in the bottom-left corner of the main menu.
+	public static final String buildTag = "build 9";
+
 	public static final String mainMenuStringB = projectForkName + " " + projectOriginRevision + "-"
-			+ projectOriginVersion + " ultimate [" + EagRuntime.getPlatformType().getName() + "]";
+			+ projectOriginVersion + " ultimate [" + EagRuntime.getPlatformType().getName() + "] (" + buildTag + ")";
 	public static final String mainMenuStringC = "";
 	public static final String mainMenuStringD = "Resources Copyright Mojang AB";
 
