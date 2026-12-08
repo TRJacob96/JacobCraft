@@ -63,6 +63,10 @@ import net.lax1dude.eaglercraft.v1_8.internal.teavm.WebGLBackBuffer;
 
 public class PlatformInput {
 
+	// true = apply the mobile/tablet optimized default settings on launch;
+	// set by the mobile launch screen buttons (teavm/JS build); defaults true.
+	public static boolean mobileOptimizedLaunch = true;
+
 	private static Window win = null;
 	private static HTMLElement parent = null;
 	private static HTMLCanvasElement canvas = null;
@@ -1640,6 +1644,7 @@ public class PlatformInput {
 			@Override
 			public void handleEvent(Event evt) {
 				if(isOnMobilePressAnyKey && mobilePressAnyKey != null) {
+					mobileOptimizedLaunch = true;
 					mobilePressAnyKey.call(false);
 				}
 			}
@@ -1649,7 +1654,8 @@ public class PlatformInput {
 				@Override
 				public void handleEvent(Event evt) {
 					if(isOnMobilePressAnyKey && mobilePressAnyKey != null) {
-						mobilePressAnyKey.call(true);
+						mobileOptimizedLaunch = false;
+						mobilePressAnyKey.call(false);
 					}
 				}
 			});

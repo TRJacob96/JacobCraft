@@ -49,6 +49,9 @@ import net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.WebGLBackBuffer;
 
 public class PlatformInput {
 
+	// Mirrors the teavm/JS build's mobile launch-screen choice; defaults true.
+	public static boolean mobileOptimizedLaunch = true;
+
 	private static Window win = null;
 	private static HTMLElement parent = null;
 	private static HTMLCanvasElement canvas = null;

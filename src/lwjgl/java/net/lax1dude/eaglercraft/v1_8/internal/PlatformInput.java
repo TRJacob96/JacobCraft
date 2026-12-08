@@ -31,6 +31,10 @@ import org.lwjgl.glfw.GLFWVidMode;
 import org.lwjgl.system.MemoryStack;
 
 public class PlatformInput {
+
+	// Mobile optimized-launch selection is a teavm/JS-build-only concept; always
+	// true here (unused on desktop).
+	public static boolean mobileOptimizedLaunch = true;
 	
 	private static long win = 0l;
 

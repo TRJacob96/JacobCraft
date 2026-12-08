@@ -220,9 +220,7 @@ public class GameSettings {
 	// Whether the touch movement overlay uses an analog joystick instead of the classic D-Pad
 	public boolean touchJoystickMode = false;
 
-	// true until a saved options file is found/loaded (i.e. this is a brand new profile)
-	private boolean isFreshProfile = true;
-	// guards applyTouchOptimizedDefaultsOnce() so it only ever runs a single time
+	// guards applyTouchOptimizedDefaultsOnce() so it only ever runs a single time per launch
 	private boolean appliedTouchOptimizedDefaults = false;
 
 	public int voiceListenRadius = 16;
@@ -266,15 +264,18 @@ public class GameSettings {
 	}
 
 	/**+
-	 * Called once, the first time this profile is detected as running on a
-	 * touchscreen, but only if no options were ever saved before (a brand new
-	 * profile). Raises the default graphics/performance settings to a preset
-	 * tuned for a modern, capable tablet (iPad Air class and above), instead of
-	 * the very conservative defaults used otherwise. Returning players, and
-	 * anyone who has already saved their own settings, are never touched by this.
+	 * Called once per launch, the first time this profile is detected as running
+	 * on a touchscreen. Raises the default graphics/performance settings to a
+	 * preset tuned for a modern, capable tablet (iPad Air class and above),
+	 * overriding whatever was saved before - this always applies on a touch
+	 * device, every launch, as long as net.lax1dude.eaglercraft.v1_8.internal.
+	 * PlatformInput.mobileOptimizedLaunch is true (the default, and what the
+	 * "Launch ... with optimizations" button on the mobile launch screen
+	 * selects; "Launch ... normally" sets it false and skips this entirely).
 	 */
 	public void applyTouchOptimizedDefaultsOnce() {
-		if (this.appliedTouchOptimizedDefaults || !this.isFreshProfile) {
+		if (this.appliedTouchOptimizedDefaults
+				|| !net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.mobileOptimizedLaunch) {
 			return;
 		}
 		this.appliedTouchOptimizedDefaults = true;
@@ -811,7 +812,6 @@ public class GameSettings {
 	 * has replaced the previous 'loadOptions'
 	 */
 	public void loadOptions(byte[] data) {
-		this.isFreshProfile = false;
 		try {
 			BufferedReader bufferedreader = new BufferedReader(
 					new InputStreamReader(EaglerZLIB.newGZIPInputStream(new EaglerInputStream(data))));
