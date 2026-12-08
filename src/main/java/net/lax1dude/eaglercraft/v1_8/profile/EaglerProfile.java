@@ -35,7 +35,8 @@ import net.minecraft.util.ResourceLocation;
 public class EaglerProfile {
 
 	private static String username;
-	
+	private static boolean hasCustomUsername = false;
+
 	public static int presetSkinId;
 	public static int customSkinId;
 	
@@ -162,6 +163,17 @@ public class EaglerProfile {
 		if(mc != null) {
 			mc.getSession().reset();
 		}
+	}
+
+	/**+
+	 * Used only when the player explicitly sets their own name (e.g. from the
+	 * edit profile screen), as opposed to the auto-generated default name or a
+	 * value loaded from a previously-saved profile. Marks the name as
+	 * intentional so future default-username migrations never touch it.
+	 */
+	public static void setCustomName(String str) {
+		hasCustomUsername = true;
+		setName(str);
 	}
 
 	public static byte[] getSkinPacket(int vers) {
@@ -346,9 +358,15 @@ public class EaglerProfile {
 		if(profile.hasKey("presetCape", 99)) presetCapeId = profile.getInteger("presetCape");
 		if(profile.hasKey("customCape", 99)) customCapeId = profile.getInteger("customCape");
 
+		hasCustomUsername = profile.getBoolean("hasCustomUsername");
+
 		String loadUsername = profile.getString("username").trim();
 
-		if(!loadUsername.isEmpty()) {
+		if(!loadUsername.isEmpty() && (hasCustomUsername || !isKnownGeneratedDefaultUsername(loadUsername))) {
+			// If the saved name is still some flavor of auto-generated default
+			// (from this build or an older one) and the player never explicitly
+			// customized it, let the freshly-generated default (set in the
+			// static initializer) stand instead of restoring the stale one.
 			username = loadUsername.replaceAll("[^A-Za-z0-9]", "_");
 		}
 
@@ -418,6 +436,7 @@ public class EaglerProfile {
 		profile.setInteger("presetCape", presetCapeId);
 		profile.setInteger("customCape", customCapeId);
 		profile.setString("username", username);
+		profile.setBoolean("hasCustomUsername", hasCustomUsername);
 		NBTTagList skinsList = new NBTTagList();
 		for(int i = 0, l = customSkins.size(); i < l; ++i) {
 			CustomSkin sk = customSkins.get(i);
@@ -456,7 +475,7 @@ public class EaglerProfile {
 	static {
 		rand = new EaglercraftRandom();
 
-		username = HString.format("JCraftUser%04d", rand.nextInt(10000));
+		username = HString.format("GizPlayer%04d", rand.nextInt(10000));
 
 		setName(username);
 		
@@ -471,7 +490,22 @@ public class EaglerProfile {
 	}
 
 	public static boolean isDefaultUsername(String str) {
-		return str.toLowerCase().matches("^jcraftuser\\d{2,4}$");
+		return str.toLowerCase().matches("^gizplayer\\d{2,4}$");
+	}
+
+	/**+
+	 * Matches a username that looks like ANY generation of this project's
+	 * auto-generated default name (current "GizPlayer####" style, last round's
+	 * "JCraftUser####" style, or the original EaglercraftX word-pair style like
+	 * "EaglYeeg1234"), used to decide whether a saved profile's name is safe to
+	 * replace with a freshly generated default during a rebrand/migration.
+	 */
+	private static boolean isKnownGeneratedDefaultUsername(String str) {
+		String lower = str.toLowerCase();
+		if(lower.matches("^gizplayer\\d{1,4}$")) return true;
+		if(lower.matches("^jcraftuser\\d{1,4}$")) return true;
+		if(lower.matches("^(?:darvler|yeeish|yeeler|eagler|darver|yeer|yeeg|yigg|eagl|vigg|vool|deev|yee){2}\\d{1,4}$")) return true;
+		return false;
 	}
 
 }

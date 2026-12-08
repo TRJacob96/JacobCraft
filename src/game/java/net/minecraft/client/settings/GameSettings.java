@@ -220,6 +220,12 @@ public class GameSettings {
 	// Whether the touch movement overlay uses an analog joystick instead of the classic D-Pad
 	public boolean touchJoystickMode = true;
 
+	// Set true the moment the player explicitly flips the Touch Movement option
+	// themselves. Lets loadOptions(...) tell "player chose D-Pad on purpose" apart
+	// from "this save predates the joystick becoming the default", so old saves
+	// get upgraded to the new default instead of being stuck on a stale value.
+	public boolean touchJoystickModeUserSet = false;
+
 	// guards applyTouchOptimizedDefaultsOnce() so it only ever runs a single time per launch
 	private boolean appliedTouchOptimizedDefaults = false;
 
@@ -525,6 +531,7 @@ public class GameSettings {
 
 		if (parOptions == GameSettings.Options.EAGLER_TOUCH_JOYSTICK_MODE) {
 			this.touchJoystickMode = !this.touchJoystickMode;
+			this.touchJoystickModeUserSet = true;
 			net.lax1dude.eaglercraft.v1_8.touch_gui.EnumTouchControl.resetLayoutCache();
 			if (this.mc.touchOverlayRenderer != null) {
 				this.mc.touchOverlayRenderer.invalidateDeep();
@@ -889,6 +896,10 @@ public class GameSettings {
 						this.touchJoystickMode = astring[1].equals("true");
 					}
 
+					if (astring[0].equals("touchJoystickModeUserSet")) {
+						this.touchJoystickModeUserSet = astring[1].equals("true");
+					}
+
 					if (astring[0].equals("fancyGraphics")) {
 						this.fancyGraphics = astring[1].equals("true");
 					}
@@ -1215,6 +1226,13 @@ public class GameSettings {
 				}
 			}
 
+			if (!this.touchJoystickModeUserSet) {
+				// Never explicitly chosen by this player - always give them the
+				// current default (joystick) rather than a stale saved value from
+				// before the joystick existed or before it became the default.
+				this.touchJoystickMode = true;
+			}
+
 			KeyBinding.resetKeyBindingArrayAndHash();
 
 			Keyboard.setFunctionKeyModifier(keyBindFunction.getKeyCode());
@@ -1280,6 +1298,7 @@ public class GameSettings {
 			printwriter.println("relayTimeout:" + this.relayTimeout);
 			printwriter.println("hideJoinCode:" + this.hideJoinCode);
 			printwriter.println("touchJoystickMode:" + this.touchJoystickMode);
+			printwriter.println("touchJoystickModeUserSet:" + this.touchJoystickModeUserSet);
 			printwriter.println("fancyGraphics:" + this.fancyGraphics);
 			printwriter.println("ao:" + this.ambientOcclusion);
 			switch (this.clouds) {

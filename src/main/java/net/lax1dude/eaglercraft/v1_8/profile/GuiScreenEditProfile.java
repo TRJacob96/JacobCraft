@@ -537,7 +537,15 @@ public class GuiScreenEditProfile extends GuiScreen {
 		if(name.length() > 16) {
 			name = name.substring(0, 16);
 		}
-		EaglerProfile.setName(name);
+		if(EaglerProfile.isDefaultUsername(name)) {
+			// still looks like an untouched auto-generated name (e.g. they opened
+			// this screen and hit save without changing it) - don't mark it as
+			// an intentional custom name, so future default-name migrations can
+			// still safely replace it.
+			EaglerProfile.setName(name);
+		}else {
+			EaglerProfile.setCustomName(name);
+		}
 	}
 
 	@Override
