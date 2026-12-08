@@ -54,6 +54,20 @@ public class TouchControls {
 					loc[1] *= fac;
 					int size = ctrl.getSize() * fac;
 					if (x >= loc[0] && y >= loc[1] && x < loc[0] + size && y < loc[1] + size) {
+						// Still inside the same control's hitbox. For a simple on/off
+						// button that's all that matters, but a continuously-dragged
+						// control (the joystick) needs its live position updated here
+						// too - otherwise it's frozen at wherever the finger first
+						// touched down, for as long as the finger stays within the
+						// control's own bounding box (i.e. for the entire drag).
+						int newX = x / fac;
+						int newY = y / fac;
+						if (input.x != newX || input.y != newY) {
+							input.x = newX;
+							input.y = newY;
+							ctrl.invalid = true;
+							mc.touchOverlayRenderer.invalidate();
+						}
 						continue;
 					}
 					EnumTouchControl[] en = EnumTouchControl._VALUES;
