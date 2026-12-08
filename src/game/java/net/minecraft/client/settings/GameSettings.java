@@ -218,7 +218,7 @@ public class GameSettings {
 	public boolean hideVideoSettingsWarning = EagRuntime.getPlatformType() == EnumPlatformType.DESKTOP;
 
 	// Whether the touch movement overlay uses an analog joystick instead of the classic D-Pad
-	public boolean touchJoystickMode = false;
+	public boolean touchJoystickMode = true;
 
 	// guards applyTouchOptimizedDefaultsOnce() so it only ever runs a single time per launch
 	private boolean appliedTouchOptimizedDefaults = false;
