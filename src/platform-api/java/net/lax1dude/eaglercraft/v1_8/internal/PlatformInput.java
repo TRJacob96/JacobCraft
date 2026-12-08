@@ -18,6 +18,8 @@ package net.lax1dude.eaglercraft.v1_8.internal;
 
 public class PlatformInput {
 
+	public static boolean mobileOptimizedLaunch = true;
+
 	public static native int getWindowWidth();
 
 	public static native int getWindowHeight();
