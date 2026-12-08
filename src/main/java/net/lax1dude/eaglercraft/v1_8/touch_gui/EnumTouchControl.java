@@ -114,7 +114,7 @@ public enum EnumTouchControl {
 	}),
 	
 	
-	SNEAK(EnumTouchControlPos.BOTTOM_LEFT, 64, 64, 36, (enumIn, x, y) -> {
+	SNEAK(EnumTouchControlPos.BOTTOM_RIGHT, 140, 64, 36, (enumIn, x, y) -> {
 		if(!TouchControls.isPressed(enumIn)) {
 			enumIn.invalid = true;
 			TouchControls.isSneakToggled = !TouchControls.isSneakToggled;
