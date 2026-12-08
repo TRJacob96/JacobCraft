@@ -1633,10 +1633,10 @@ public class PlatformInput {
 		mobilePressAnyKeyScreen = win.getDocument().createElement("div");
 		mobilePressAnyKeyScreen.getClassList().add("_eaglercraftX_mobile_press_any_key");
 		mobilePressAnyKeyScreen.setAttribute("style", "position:absolute;background-color:white;font-family:sans-serif;top:10%;left:10%;right:10%;bottom:10%;border:5px double black;padding:calc(5px + 7vh) 15px;text-align:center;font-size:20px;user-select:none;z-index:10;");
-		String deviceTierWord = isLikelyLowEndDevice() ? "low end device" : "capable device";
+		boolean lowEndDevice = isLikelyLowEndDevice();
 		mobilePressAnyKeyScreen.setInnerHTML("<h3 style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;\">Mobile Browser Detected</h3>"
 				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;\">You must manually select an option below to continue</p>"
-				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;font-size:16px;\">Warning! You are on a " + deviceTierWord + ". It may be better if you run it with optimizations.</p>"
+				+ (lowEndDevice ? "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;font-size:16px;\">Warning! You are on a low end device. It may be better if you run it with optimizations.</p>" : "")
 				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 2px;\"><button style=\"font: 24px sans-serif;font-weight:bold;\" class=\"_eaglercraftX_mobile_launch_client\">Launch JacobCraft with optimizations</button></p>"
 				+ (allowBootMenu ? "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 2px;\"><button style=\"font: 24px sans-serif;\" class=\"_eaglercraftX_mobile_enter_boot_menu\">Launch JacobCraft normally</button></p>" : "")
 				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:25px 5px;\">(Tablets and phones with large screens work best)</p>");

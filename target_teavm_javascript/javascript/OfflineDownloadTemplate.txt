@@ -98,8 +98,8 @@ ${classes_js}
 <body style="margin:0px;width:100%;height:100%;overflow:hidden;background-color:white;" id="game_frame">
 <div style="margin:0px;width:100%;height:100%;font-family:sans-serif;display:flex;align-items:center;user-select:none;" id="launch_countdown_screen">
 <div style="margin:auto;text-align:center;">
-<h1>This file is from <span style="color:#AA0000;">${date}</span></h1>
-<h2>Game will launch in <span id="launchCountdownNumber">5</span>...</h2>
+<h1>Welcome to JacobCraft, User!</h1>
+<h2>Game is loading<span id="launchCountdownNumber" style="display:none;">5</span>&hellip;</h2>
 <div style="border:2px solid black;width:100%;height:15px;padding:1px;margin-bottom:20vh;"><div id="launchCountdownProgress" style="background-color:#555555;width:0%;height:100%;"></div>
 <p style="margin-top:30px;"><button id="skipCountdown" autofocus>Skip Countdown</button>&emsp;<button id="bootMenu">Enter Boot Menu</button></p></div>
 </div>

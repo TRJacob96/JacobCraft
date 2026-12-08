@@ -454,17 +454,10 @@ public class EaglerProfile {
 	}
 
 	static {
-		String[] defaultNames = new String[] {
-				"Yeeish", "Yeeish", "Yee", "Yee", "Yeer", "Yeeler", "Eagler", "Eagl",
-				"Darver", "Darvler", "Vool", "Vigg", "Vigg", "Deev", "Yigg", "Yeeg"
-		};
-		
 		rand = new EaglercraftRandom();
-		
-		do {
-			username = HString.format("%s%s%04d", defaultNames[rand.nextInt(defaultNames.length)], defaultNames[rand.nextInt(defaultNames.length)], rand.nextInt(10000));
-		}while(username.length() > 16);
-		
+
+		username = HString.format("JCraftUser%04d", rand.nextInt(10000));
+
 		setName(username);
 		
 		do {
@@ -478,7 +471,7 @@ public class EaglerProfile {
 	}
 
 	public static boolean isDefaultUsername(String str) {
-		return str.toLowerCase().matches("^(yeeish|yee|yeer|yeeler|eagler|eagl|darver|darvler|vool|vigg|deev|yigg|yeeg){2}\\d{2,4}$");
+		return str.toLowerCase().matches("^jcraftuser\\d{2,4}$");
 	}
 
 }
