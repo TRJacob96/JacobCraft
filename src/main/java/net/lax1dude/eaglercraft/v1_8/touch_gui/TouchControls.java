@@ -87,6 +87,21 @@ public class TouchControls {
 			}
 			mc.ingameGUI.updateTouchEagler(mc.currentScreen == null);
 		}else {
+			// Every finger just left the screen at once (the common case: you
+			// were only holding the joystick). The controls that were being
+			// held are about to vanish from touchControls, which flips them
+			// from "pressed, drawn at the last drag position" to "idle,
+			// drawn centered" on the next render - but only if we actually
+			// tell the renderer they're dirty. Without this, the overlay
+			// framebuffer is never touched again and keeps showing whatever
+			// was drawn at the moment of release forever (the joystick nub
+			// frozen off-center, overhanging its base).
+			if(!touchControls.isEmpty()) {
+				for (ObjectCursor<TouchControlInput> input_ : touchControls.values()) {
+					input_.value.control.invalid = true;
+				}
+				mc.touchOverlayRenderer.invalidate();
+			}
 			touchControls.clear();
 			touchControlPressed.clear();
 			mc.ingameGUI.updateTouchEagler(false);
@@ -107,7 +122,13 @@ public class TouchControls {
 	}
 
 	public static boolean handleTouchEnd(int uid, int pointX, int pointY) {
-		if(touchControls.remove(uid) != null) {
+		TouchControlInput removed = touchControls.remove(uid);
+		if(removed != null) {
+			// Same reasoning as the clear() case above, for when this finger
+			// lifts while other fingers are still touching other controls
+			// (so the screenTouched-false branch in update() never runs).
+			removed.control.invalid = true;
+			Minecraft.getMinecraft().touchOverlayRenderer.invalidate();
 			return true;
 		}else {
 			Minecraft mc = Minecraft.getMinecraft();
